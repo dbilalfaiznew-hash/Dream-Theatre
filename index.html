@@ -235,40 +235,21 @@ nav::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:calc
 
 <section id="actions">
   <div class="head"><div class="num">2 &middot; Control and Planning</div><h2>From Latent Actions to Control</h2></div>
-  <p class="lead">At this stage we can only <em>transfer motion</em> from an existing video: the latent action model reads the latent actions from a real clip, and the world model generates a new rollout from them. We cannot yet choose actions ourselves, because the dimensions of a continuous latent action have no predefined meaning. We examine two routes to control. Approach A stays entirely <em>label-free</em>, using no action labels at any stage. Approach B uses recorded robot motion to obtain directly interpretable commands.</p>
+  <p class="lead">At this stage we can only <em>transfer motion</em> from an existing video: the latent action model reads the latent actions from a real clip, and the world model generates a new rollout from them. We cannot yet choose actions ourselves, because the dimensions of a continuous latent action have no predefined meaning. We examine two routes to control. Approach A uses recorded robot motion to obtain directly interpretable commands. Approach B stays entirely <em>label-free</em>, using no action labels at any stage.</p>
   <div class="compare">
-    <a class="card free" href="#free"><span class="badge">Unsupervised</span><h3>Approach A</h3><b>Surgery on pigs (SurgVU)</b>
-      <p>Label-free control: continuous latent actions are quantised into a discrete set of choices.</p></a>
-    <a class="card labelled" href="#labelled"><span class="badge">Uses robot motion data</span><h3>Approach B</h3><b>Surgical robot on a practice pad (SutureBot)</b>
+    <a class="card labelled" href="#labelled"><span class="badge">Uses robot motion data</span><h3>Approach A</h3><b>Surgical robot on a practice pad (SutureBot)</b>
       <p>Interpretable control: recorded instrument motion is mapped into the continuous latent action space.</p></a>
-  </div>
-</section>
-
-<section id="free" class="track free">
-  <div class="chapter">
-    <video src="videos/ch_free.mp4" poster="videos/ch_free.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
-    <div class="head"><span class="badge">Approach A &middot; Unsupervised</span><h2>Discrete Latent Actions</h2></div>
-  </div>
-  <p class="lead">The aim of Approach A is a set of discrete actions that we can choose from, without leaving the label-free setting. After the world model is trained, we quantise its latent actions with a small <em>frame-conditioned VQ-VAE</em>. Its input and reconstruction target are the 24-number latent actions, not images. An encoder assigns each latent action to one of 32 discrete <em>codes</em>, and a decoder reconstructs the action from that code together with the current frame, so that a code can focus on motion rather than on the appearance of the scene. The world model and latent action model remain unchanged.</p>
-  <div class="block">
-    <h3>Rollouts under a fixed code</h3>
-    <p class="lead">Each row applies one code repeatedly to four different initial frames.</p>
-    <div class="stage"><video src="videos/button_1.mp4" poster="videos/button_1.jpg" muted loop playsinline preload="metadata"></video></div><div class="stage"><video src="videos/button_2.mp4" poster="videos/button_2.jpg" muted loop playsinline preload="metadata"></video></div><div class="stage"><video src="videos/button_3.mp4" poster="videos/button_3.jpg" muted loop playsinline preload="metadata"></video></div>
-  </div>
-  <div class="block">
-    <h3>Goal-conditioned planning</h3>
-    <p class="lead">The aim is to reach a given goal image by choosing a sequence of codes. Because the action space is discrete, it can be searched: the planner uses the world model to imagine the outcome of different code sequences and keeps the most promising ones, a procedure known as <em>beam search</em>. Each outcome is scored by a learned <em>temporal distance</em> to the goal, which reflects how many time steps separate two frames, an idea adapted from <a class="ref" href="https://arxiv.org/abs/2610.04988">TEMPO</a>.</p>
-    <p class="lead">The planned sequences usually end closer to the goal than random ones.</p>
-    <div class="stage"><video src="videos/plan_goal_1.mp4" poster="videos/plan_goal_1.jpg" muted loop playsinline preload="metadata"></video></div><div class="stage"><video src="videos/plan_goal_2.mp4" poster="videos/plan_goal_2.jpg" muted loop playsinline preload="metadata"></video></div>
+    <a class="card free" href="#free"><span class="badge">Unsupervised</span><h3>Approach B</h3><b>Surgery on pigs (SurgVU)</b>
+      <p>Label-free control: continuous latent actions are quantised into a discrete set of choices.</p></a>
   </div>
 </section>
 
 <section id="labelled" class="track labelled">
   <div class="chapter">
     <video src="videos/ch_labelled.mp4" poster="videos/ch_labelled.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
-    <div class="head"><span class="badge">Approach B &middot; Uses robot motion data</span><h2>Adapting Continuous Latent Actions</h2></div>
+    <div class="head"><span class="badge">Approach A &middot; Uses robot motion data</span><h2>Adapting Continuous Latent Actions</h2></div>
   </div>
-  <p class="lead">The aim of Approach B is <em>interpretable</em> control, where a command such as moving one instrument to the left has a known meaning. Latent actions learned without labels carry no such meaning, so we turn to the SutureBot dataset, which records the <em>kinematics</em> of both instruments: their positions, orientations and jaw angles. We continue training the world model on this data and then train an <em>action adapter</em>, a small network that translates an instrument movement into the corresponding continuous latent action. <a class="ref" href="https://arxiv.org/abs/2503.18938">AdaWorld</a> similarly uses a small network to map real actions into a latent action space.</p>
+  <p class="lead">The aim of Approach A is <em>interpretable</em> control, where a command such as moving one instrument to the left has a known meaning. Latent actions learned without labels carry no such meaning, so we turn to the SutureBot dataset, which records the <em>kinematics</em> of both instruments: their positions, orientations and jaw angles. We continue training the world model on this data and then train an <em>action adapter</em>, a small network that translates an instrument movement into the corresponding continuous latent action. <a class="ref" href="https://arxiv.org/abs/2503.18938">AdaWorld</a> similarly uses a small network to map real actions into a latent action space.</p>
   <div class="block">
     <h3>Interactive control</h3>
     <p class="lead">Each key commands one instrument to move in one direction, starting from the same initial frame. Translational commands generally move the intended instrument.</p>
@@ -293,6 +274,25 @@ nav::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:calc
     <h3>Planning from a demonstration</h3>
     <p class="lead">The aim of the second planner is to carry out a task shown in a demonstration video. Given the demonstration and the initial frames of a new recording, it predicts a sequence of instrument movements. In training, the predicted trajectory is matched to the recorded one while allowing differences in speed, using soft dynamic time warping. This is a simplified variant of <a class="ref" href="https://arxiv.org/abs/2505.20425">OSVI-WM</a>, trained and tested on the same three tasks. Its predictions are more accurate than the average trajectory of each task.</p>
     <div class="two"><div class="stage"><video src="videos/plan_move_1.mp4" poster="videos/plan_move_1.jpg" muted loop playsinline preload="metadata"></video></div><div class="stage"><video src="videos/plan_move_2.mp4" poster="videos/plan_move_2.jpg" muted loop playsinline preload="metadata"></video></div><div class="stage"><video src="videos/plan_move_3.mp4" poster="videos/plan_move_3.jpg" muted loop playsinline preload="metadata"></video></div></div>
+  </div>
+</section>
+
+<section id="free" class="track free">
+  <div class="chapter">
+    <video src="videos/ch_free.mp4" poster="videos/ch_free.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+    <div class="head"><span class="badge">Approach B &middot; Unsupervised</span><h2>Discrete Latent Actions</h2></div>
+  </div>
+  <p class="lead">The aim of Approach B is a set of discrete actions that we can choose from, without leaving the label-free setting. After the world model is trained, we quantise its latent actions with a small <em>frame-conditioned VQ-VAE</em>. Its input and reconstruction target are the 24-number latent actions, not images. An encoder assigns each latent action to one of 32 discrete <em>codes</em>, and a decoder reconstructs the action from that code together with the current frame, so that a code can focus on motion rather than on the appearance of the scene. The world model and latent action model remain unchanged.</p>
+  <div class="block">
+    <h3>Rollouts under a fixed code</h3>
+    <p class="lead">Each row applies one code repeatedly to four different initial frames.</p>
+    <div class="stage"><video src="videos/button_1.mp4" poster="videos/button_1.jpg" muted loop playsinline preload="metadata"></video></div><div class="stage"><video src="videos/button_2.mp4" poster="videos/button_2.jpg" muted loop playsinline preload="metadata"></video></div><div class="stage"><video src="videos/button_3.mp4" poster="videos/button_3.jpg" muted loop playsinline preload="metadata"></video></div>
+  </div>
+  <div class="block">
+    <h3>Goal-conditioned planning</h3>
+    <p class="lead">The aim is to reach a given goal image by choosing a sequence of codes. Because the action space is discrete, it can be searched: the planner uses the world model to imagine the outcome of different code sequences and keeps the most promising ones, a procedure known as <em>beam search</em>. Each outcome is scored by a learned <em>temporal distance</em> to the goal, which reflects how many time steps separate two frames, an idea adapted from <a class="ref" href="https://arxiv.org/abs/2610.04988">TEMPO</a>.</p>
+    <p class="lead">The planned sequences usually end closer to the goal than random ones.</p>
+    <div class="stage"><video src="videos/plan_goal_1.mp4" poster="videos/plan_goal_1.jpg" muted loop playsinline preload="metadata"></video></div><div class="stage"><video src="videos/plan_goal_2.mp4" poster="videos/plan_goal_2.jpg" muted loop playsinline preload="metadata"></video></div>
   </div>
 </section>
 
